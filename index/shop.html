@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ohuhu - Họa cụ, màu vẽ</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #fff8f0;
+        }
+
+        h2 {
+            margin: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .product {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .product img {
+            width: 100%;
+            height: 160px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #665946;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* CART */
+        #cartBox {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            width: 280px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #ddd;
+            padding: 8px 0;
+        }
+
+        .btn-remove {
+            background: #ffdddd;
+            color: #b10000;
+            margin-top: 6px;
+            width: 100%;
+        }
+
+        .total {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Sản phẩm nổi bật ✨</h2>
+
+    <div class="grid" id="productGrid"></div>
+
+    <!-- CART BOX -->
+    <div id="cartBox">
+        <h3>🛒 Giỏ hàng (<span id="cartCount">0</span>)</h3>
+
+        <div id="cartList"></div>
+
+        <div class="total">Tổng: <span id="cartTotal">0₫</span></div>
+    </div>
+
+    <script>
+        // ========== DANH SÁCH SẢN PHẨM ==========
+        const products = [
+            { name: "Bộ màu 48 cọ vẽ", price: 150000, img: "48-mau.jpg" },
+            { name: "Bộ màu 120 cọ vẽ", price: 235000, img: "120-mau.jpg" },
+            { name: "Bộ 24 màu nước da", price: 120000, img: "skin-color-24.png" },
+            { name: "Bộ màu 320 cọ vẽ", price: 725000, img: "320-mau.jpg" }
+        ];
+
+        const grid = document.getElementById("productGrid");
+
+        // Hiển thị sản phẩm
+        grid.innerHTML = products.map(
+            (p, i) => `
+            <div class="product">
+                <img src="${p.img}">
+                <h3>${p.name}</h3>
+                <p><strong>${formatVND(p.price)}</strong></p>
+                <button class="btn-add" onclick="addToCart(${i})">+ Thêm vào giỏ</button>
+            </div>`
+        ).join("");
+
+        // ========== GIỎ HÀNG ==========
+        const cart = [];
+
+        function addToCart(index) {
+            cart.push(products[index]);
+            updateCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartList = document.getElementById("cartList");
+            const cartTotalEl = document.getElementById("cartTotal");
+            const cartCountEl = document.getElementById("cartCount");
+
+            cartList.innerHTML = cart
+                .map((item, index) => `
+                    <div class="cart-item">
+                        <strong>${item.name}</strong><br>
+                        Giá: ${formatVND(item.price)}<br>
+                        <button class="btn-remove" onclick="removeFromCart(${index})">Xóa</button>
+                    </div>
+                `)
+                .join("");
+
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+
+            cartTotalEl.textContent = formatVND(total);
+            cartCountEl.textContent = cart.length;
+        }
+
+        function formatVND(n) {
+            return n.toLocaleString("vi-VN") + "₫";
+        }
+    </script>
+
+</body>
+</html>
+
